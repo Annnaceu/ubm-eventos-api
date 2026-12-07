@@ -1,0 +1,21 @@
+// prisma/schema.prisma — a planta do banco
+
+// gera o Prisma Client em JavaScript, importável de "@prisma/client"
+generator client {
+  provider = "prisma-client-js"
+}
+
+// o banco é PostgreSQL; o endereço vem do .env, via prisma.config.ts
+datasource db {
+  provider = "postgresql"
+}
+
+// a tabela Evento: mesmos campos do db.json — é o contrato com o front
+model Evento {
+  id     Int    @id @default(autoincrement()) // chave primária
+  titulo String
+  tipo   String
+  data   String    // texto ("14/09/2026"), como o front espera
+  local String
+  vagas Int
+}
