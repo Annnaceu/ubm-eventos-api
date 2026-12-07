@@ -9,7 +9,6 @@ import {
 } from "../data/eventos.js";
 import { validarEvento } from "../validacao/evento.js";
 import { criarInscricao, listarInscricoes } from "../data/inscricoes.js"; // DESAFIO (Aula 10): + listarInscricoes
-import { validarInscricao } from "../validacao/inscricao.js"; // NOVO (Aula 10)
 import { autenticar, autorizar } from "../middlewares/autenticacao.js"; // NOVO (Aula 11)
 
 const router = Router();
@@ -100,29 +99,27 @@ router.delete("/:id", autenticar, autorizar("ADMIN"), async (req, res) => {
 });
 
 // NOVO (Aula 10): POST /eventos/:id/inscricoes — inscreve alguém no evento
-router.post("/:id/inscricoes", async (req, res) => {
-  // 1. valida o corpo ANTES de tocar no banco (como no POST de eventos)
-  const { erros, dados } = validarInscricao(req.body);
-  if (erros.length > 0) {
-    return res
-      .status(400)
-      .json({ erro: "Dados inválidos", detalhes: erros });
-  }
+// ALTERADO (Aula 11): inscreve o USUÁRIO LOGADO — sem corpo, sem validação:
+// o evento vem da URL e a pessoa vem do token
+router.post("/:id/inscricoes", autenticar, async (req, res) => {
   try {
-    // 2. tenta gravar: a camada de dados aplica as regras e conta o que houve
-    const resultado = await criarInscricao(Number(req.params.id), dados);
+    // 1. tenta gravar: a camada de dados aplica as regras e conta o que houve
+    const resultado = await criarInscricao(Number(req.params.id), req.usuario.id);
 
-    // 3. cada situação, um status
+    // 2. cada situação, um status
     if (resultado.situacao === "evento-inexistente") {
       return res.status(404).json({ erro: "Evento não encontrado" });
+    }
+    if (resultado.situacao === "usuario-inexistente") {
+      return res
+        .status(401)
+        .json({ erro: "Sessão inválida ou expirada: faça login novamente" });
     }
     if (resultado.situacao === "esgotado") {
       return res.status(409).json({ erro: "Vagas esgotadas para este evento" });
     }
     if (resultado.situacao === "duplicada") {
-      return res
-        .status(409)
-        .json({ erro: "Este e-mail já está inscrito neste evento" });
+      return res.status(409).json({ erro: "Você já está inscrito neste evento" });
     }
     res.status(201).json(resultado.inscricao); // 201 + a inscrição, com id
   } catch (erro) {

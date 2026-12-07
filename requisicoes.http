@@ -64,71 +64,26 @@ Authorization: Bearer {{tokenAdmin}}
 DELETE {{api}}/eventos/7
 Authorization: Bearer {{tokenAdmin}}
 
-### ===== NOVO (Aula 10): inscrições — rode o seed antes =====
+### ===== Inscrições — ALTERADO (Aula 11): quem se inscreve é o usuário do token =====
+### (rode o seed antes; o corpo não é mais lido)
 
-### O detalhe agora traz inscritos e vagasRestantes -> 200 (3 e 27)
+### O detalhe traz inscritos e vagasRestantes -> 200 (3 e 27)
 GET {{api}}/eventos/2
 
-### Inscrição válida no evento 2 -> 201 Created
-POST {{api}}/eventos/2/inscricoes
-Content-Type: application/json
+### A Ana se inscreve no evento 5 -> 201 Created
+POST {{api}}/eventos/5/inscricoes
+Authorization: Bearer {{tokenAna}}
 
-{
-    "nome": "Daniel Rocha",
-    "email": "daniel.rocha@exemplo.com"
-}
+### A Ana de novo no evento 5 -> 409 "Você já está inscrito neste evento"
+POST {{api}}/eventos/5/inscricoes
+Authorization: Bearer {{tokenAna}}
 
-### O MESMO e-mail no MESMO evento (com maiúsculas) -> 409 Conflict
-POST {{api}}/eventos/2/inscricoes
-Content-Type: application/json
-
-{
-    "nome": "Daniel Rocha",
-    "email": "Daniel.Rocha@Exemplo.com"
-}
-
-### Inscrição inválida -> 400 Bad Request, com duas mensagens
-POST {{api}}/eventos/2/inscricoes
-Content-Type: application/json
-
-{
-    "nome": "Da",
-    "email": "daniel-sem-arroba"
-}
+### Sem token -> 401
+POST {{api}}/eventos/5/inscricoes
 
 ### Evento que não existe -> 404 Not Found
 POST {{api}}/eventos/999/inscricoes
-Content-Type: application/json
-
-{
-    "nome": "Daniel Rocha",
-    "email": "daniel.rocha@exemplo.com"
-}
-
-### Um evento pequeno para testar o limite: 2 vagas -> 201 (id 7)
-POST {{api}}/eventos
-Content-Type: application/json
-
-{
-    "titulo": "Mesa-redonda: IA na Engenharia",
-    "tipo": "Palestra",
-    "data": "19/11/2026",
-    "local": "Sala de Reuniões",
-    "vagas": 2
-}
-
-### Envie TRÊS vezes, trocando o número do e-mail (1, 2, 3):
-### 201, 201 e, na terceira, 409 (vagas esgotadas)
-POST {{api}}/eventos/7/inscricoes
-Content-Type: application/json
-
-{
-    "nome": "Elisa Prado",
-    "email": "elisa1@exemplo.com"
-}
-
-### Apaga o evento 7: as inscrições dele vão junto (Cascade) -> 204
-DELETE {{api}}/eventos/7
+Authorization: Bearer {{tokenAna}}
 
 ### ===== DESAFIO (Aula 10): listagem dos inscritos =====
 

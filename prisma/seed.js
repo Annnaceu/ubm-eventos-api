@@ -24,12 +24,13 @@ const eventos = [
      descricao: "Empresas parceiras apresentam vagas e recebem currículos dos estudantes." },
 ];
 
-// NOVO (Aula 10): três inscrições de exemplo, todas no evento 2
-// (o Workshop de React): o detalhe dele abre com 27 de 30 vagas
+// três inscrições de exemplo, todas no evento 2 (o Workshop de React):
+// o detalhe dele abre com 27 de 30 vagas
+// ALTERADO (Aula 11): quem se inscreve é um USUÁRIO — Ana (2), Bruno (3), Carla (4)
 const inscricoes = [
-   { nome: "Ana Souza", email: "ana.souza@exemplo.com", eventoId: 2 },
-   { nome: "Bruno Lima", email: "bruno.lima@exemplo.com", eventoId: 2 },
-   { nome: "Carla Mendes", email: "carla.mendes@exemplo.com", eventoId: 2 },
+   { usuarioId: 2, eventoId: 2 },
+   { usuarioId: 3, eventoId: 2 },
+   { usuarioId: 4, eventoId: 2 },
 ];
 
 // NOVO (Aula 11): os usuários de exemplo. A senha em texto existe SÓ aqui,
@@ -56,7 +57,8 @@ async function main() {
      const senhaHash = await bcrypt.hash(senha, 10);
      await prisma.usuario.create({ data: { ...usuario, senhaHash } });
   }
-  // NOVO (Aula 10): as inscrições DEPOIS dos eventos — o evento 2 precisa existir
+  // dentro da main, a última inserção (a ordem é eventos, usuários, inscrições):
+  // as inscrições POR ÚLTIMO: o evento 2 e os usuários 2 a 4 precisam existir
   await prisma.inscricao.createMany({ data: inscricoes });
   console.log(
      `Seed concluído: ${eventos.length} eventos, ${usuarios.length} usuários e ${inscricoes.length} inscrições`

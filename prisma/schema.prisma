@@ -23,16 +23,17 @@ model Evento {
 }
 
 // NOVO (Aula 10): cada inscrição pertence a UM evento
+// ALTERADO (Aula 11): ... e a UM usuário — a tabela que liga Evento e Usuario
 model Inscricao {
-  id       Int      @id @default(autoincrement()) // chave primária
-  nome     String
-  email    String
+  id        Int      @id @default(autoincrement()) // chave primária
   criadaEm DateTime @default(now()) // o banco carimba data e hora
-  eventoId Int      // a chave estrangeira: guarda o id do evento (vira coluna)
-  // a relação: eventoId aponta para Evento.id; apagou o evento, apaga as inscrições
-  evento   Evento   @relation(fields: [eventoId], references: [id], onDelete: Cascade)
+  eventoId Int // chave estrangeira 1: o evento (vira coluna)
+  usuarioId Int // NOVO (Aula 11) — chave estrangeira 2: quem se inscreveu
+  // apagou o evento OU o usuário, apaga as inscrições dele
+  evento    Evento   @relation(fields: [eventoId], references: [id], onDelete: Cascade)
+  usuario   Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
 
-  @@unique([eventoId, email]) // o mesmo e-mail só uma vez em cada evento
+  @@unique([eventoId, usuarioId]) // ALTERADO (Aula 11): uma inscrição por usuário em cada evento
 }
 
 // NOVO (Aula 11): os perfis possíveis — o banco só aceita estes dois valores
@@ -49,4 +50,5 @@ model Usuario {
   senhaHash String // NUNCA a senha: o hash bcrypt dela
   perfil    Perfil   @default(ALUNO) // quem se cadastra é aluno
   criadoEm DateTime @default(now()) // o banco carimba data e hora
+  inscricoes Inscricao[] // NOVO (Aula 11, Etapa 4): o lado "muitos" (não vira coluna)
 }
