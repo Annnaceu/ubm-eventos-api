@@ -34,3 +34,19 @@ model Inscricao {
 
   @@unique([eventoId, email]) // o mesmo e-mail só uma vez em cada evento
 }
+
+// NOVO (Aula 11): os perfis possíveis — o banco só aceita estes dois valores
+enum Perfil {
+  ALUNO
+  ADMIN
+}
+
+// NOVO (Aula 11): quem usa o portal
+model Usuario {
+  id        Int      @id @default(autoincrement()) // chave primária
+  nome      String
+  email     String   @unique // um cadastro por e-mail (índice único)
+  senhaHash String // NUNCA a senha: o hash bcrypt dela
+  perfil    Perfil   @default(ALUNO) // quem se cadastra é aluno
+  criadoEm DateTime @default(now()) // o banco carimba data e hora
+}

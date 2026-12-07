@@ -135,3 +135,37 @@ GET {{api}}/eventos/1/inscricoes
 
 ### Evento que não existe -> 404
 GET {{api}}/eventos/999/inscricoes
+
+### ===== NOVO (Aula 11): cadastro de usuários — rode o seed antes =====
+
+### Cadastro de um aluno -> 201 (id 5, e-mail minúsculo, perfil ALUNO, sem senhaHash)
+### O "perfil": "ADMIN" do corpo é descartado pelo Zod (atribuição em massa)
+POST {{api}}/auth/registro
+Content-Type: application/json
+
+{
+    "nome": "Daniel Rocha",
+    "email": "Daniel.Rocha@Exemplo.com",
+    "senha": "daniel123",
+    "perfil": "ADMIN"
+}
+
+### O MESMO e-mail de novo -> 409 Conflict
+POST {{api}}/auth/registro
+Content-Type: application/json
+
+{
+    "nome": "Daniel Rocha",
+    "email": "daniel.rocha@exemplo.com",
+    "senha": "outrasenha"
+}
+
+### Cadastro inválido -> 400, com três mensagens
+POST {{api}}/auth/registro
+Content-Type: application/json
+
+{
+    "nome": "Da",
+    "email": "daniel-sem-arroba",
+    "senha": "123"
+}

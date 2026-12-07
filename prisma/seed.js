@@ -1,4 +1,5 @@
 // prisma/seed.js — popula o banco com os eventos iniciais
+import bcrypt from "bcrypt"; // NOVO (Aula 11): o seed também grava só hashes
 import { prisma } from "../src/data/prisma.js"; // extensão .js obrigatória
 
 // os seis eventos do array da Aula 7, SEM o id: quem numera é o banco
@@ -31,18 +32,34 @@ const inscricoes = [
    { nome: "Carla Mendes", email: "carla.mendes@exemplo.com", eventoId: 2 },
 ];
 
+// NOVO (Aula 11): os usuários de exemplo. A senha em texto existe SÓ aqui,
+// no código do seed (dado de desenvolvimento); para o banco vai o hash.
+// O administrador só nasce pelo seed: o cadastro pela API cria sempre ALUNO
+const usuarios = [
+   { nome: "Administração UBM Eventos", email: "admin@exemplo.com",
+     senha: "admin123", perfil: "ADMIN" },
+   { nome: "Ana Souza", email: "ana.souza@exemplo.com", senha: "aluno123" },
+   { nome: "Bruno Lima", email: "bruno.lima@exemplo.com", senha: "aluno123" },
+   { nome: "Carla Mendes", email: "carla.mendes@exemplo.com", senha: "aluno123" },
+];
+
 async function main() {
-  // ALTERADO (Aula 10): esvazia AS DUAS tabelas na mesma instrução e zera
-  // os dois contadores. Sozinho, o "Evento" seria recusado: as inscrições
-  // apontam para ele (chave estrangeira)
+  // ALTERADO (Aula 11): esvazia AS TRÊS tabelas na mesma instrução e zera
+  // os três contadores (as chaves estrangeiras impedem esvaziar uma só)
   await prisma.$executeRaw`
-     TRUNCATE TABLE "Inscricao", "Evento" RESTART IDENTITY`;
+     TRUNCATE TABLE "Inscricao", "Evento", "Usuario" RESTART IDENTITY`;
   // insere os seis de uma vez; o banco atribui os ids 1 a 6, em ordem
   await prisma.evento.createMany({ data: eventos });
+  // NOVO (Aula 11): um usuário por vez, na ordem do array (ids 1 a 4);
+  // { senha, ...usuario } separa a senha do resto, e só o hash vai ao banco
+  for (const { senha, ...usuario } of usuarios) {
+     const senhaHash = await bcrypt.hash(senha, 10);
+     await prisma.usuario.create({ data: { ...usuario, senhaHash } });
+  }
   // NOVO (Aula 10): as inscrições DEPOIS dos eventos — o evento 2 precisa existir
   await prisma.inscricao.createMany({ data: inscricoes });
   console.log(
-     `Seed concluído: ${eventos.length} eventos e ${inscricoes.length} inscrições`
+     `Seed concluído: ${eventos.length} eventos, ${usuarios.length} usuários e ${inscricoes.length} inscrições`
   );
 }
 
