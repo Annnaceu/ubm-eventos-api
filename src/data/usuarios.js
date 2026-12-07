@@ -30,3 +30,21 @@ export async function registrarUsuario({ nome, email, senha }) {
     throw erro; // qualquer outra falha sobe para a rota (500)
   }
 }
+
+// NOVO (Aula 11, Etapa 3): confere e-mail e senha; devolve o usuário (sem hash) ou null
+export async function conferirCredenciais(email, senha) {
+  // aqui PRECISAMOS do hash: findUnique sem select traz a linha inteira
+  const usuario = await prisma.usuario.findUnique({ where: { email } });
+  if (!usuario) return null; // e-mail desconhecido
+  // compare refaz o hash da senha digitada com o SAL guardado no hash antigo
+  const confere = await bcrypt.compare(senha, usuario.senhaHash);
+  if (!confere) return null; // senha errada
+  // separa o hash do resto: ele não sai desta camada
+  const { senhaHash: _hash, ...publico } = usuario;
+  return publico;
+}
+
+// NOVO (Aula 11, Etapa 3): os dados públicos de um usuário, pelo id (para o GET /me)
+export async function buscarUsuarioPorId(id) {
+  return prisma.usuario.findUnique({ where: { id }, select: CAMPOS_PUBLICOS });
+}

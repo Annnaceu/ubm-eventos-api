@@ -10,6 +10,7 @@ GET {{api}}/eventos
 ### Cria um evento válido -> 201 Created, com o id gerado pelo banco
 POST {{api}}/eventos
 Content-Type: application/json
+Authorization: Bearer {{tokenAdmin}}
 
 {
     "titulo": "Oficina de Prisma",
@@ -23,6 +24,7 @@ Content-Type: application/json
 ### Cria um evento inválido -> 400 Bad Request, com a lista de erros
 POST {{api}}/eventos
 Content-Type: application/json
+Authorization: Bearer {{tokenAdmin}}
 
 {
     "titulo": "ab",
@@ -34,6 +36,7 @@ Content-Type: application/json
 ### NOVO (Etapa 2) — Substitui o evento 7 (evento COMPLETO) -> 200
 PUT {{api}}/eventos/7
 Content-Type: application/json
+Authorization: Bearer {{tokenAdmin}}
 
 {
     "titulo": "Oficina de Prisma e PostgreSQL",
@@ -47,6 +50,7 @@ Content-Type: application/json
 ### Tenta substituir um evento que não existe -> 404
 PUT {{api}}/eventos/99
 Content-Type: application/json
+Authorization: Bearer {{tokenAdmin}}
 
 {
     "titulo": "Evento fantasma",
@@ -58,6 +62,7 @@ Content-Type: application/json
 
 ### Apaga o evento 7 -> 204 No Content (rode duas vezes: a segunda dá 404)
 DELETE {{api}}/eventos/7
+Authorization: Bearer {{tokenAdmin}}
 
 ### ===== NOVO (Aula 10): inscrições — rode o seed antes =====
 
@@ -168,4 +173,76 @@ Content-Type: application/json
     "nome": "Da",
     "email": "daniel-sem-arroba",
     "senha": "123"
+}
+
+### ===== NOVO (Aula 11): login, tokens e rotas protegidas =====
+### Envie PRIMEIRO os dois logins: as variáveis só se preenchem depois deles
+
+### Login do administrador -> 200 { token, usuario }
+# @name loginAdmin
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{ "email": "admin@exemplo.com", "senha": "admin123" }
+
+### Login da Ana (ALUNO) -> 200 { token, usuario }
+# @name loginAna
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{ "email": "ana.souza@exemplo.com", "senha": "aluno123" }
+
+### guarda os dois tokens em variáveis do arquivo
+@tokenAdmin = {{loginAdmin.response.body.$.token}}
+@tokenAna = {{loginAna.response.body.$.token}}
+
+### Senha errada -> 401 (a mesma mensagem do e-mail inexistente)
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{ "email": "admin@exemplo.com", "senha": "senha-errada" }
+
+### Quem sou eu? Sem token -> 401
+GET {{api}}/me
+
+### Quem sou eu? Com o token da Ana -> 200 (perfil ALUNO)
+GET {{api}}/me
+Authorization: Bearer {{tokenAna}}
+
+### Criar evento SEM token -> 401
+POST {{api}}/eventos
+Content-Type: application/json
+
+{
+    "titulo": "Mesa-redonda: IA na Engenharia",
+    "tipo": "Palestra",
+    "data": "19/11/2026",
+    "local": "Sala de Reuniões",
+    "vagas": 2
+}
+
+### Criar evento com o token da Ana (ALUNO) -> 403
+POST {{api}}/eventos
+Content-Type: application/json
+Authorization: Bearer {{tokenAna}}
+
+{
+    "titulo": "Mesa-redonda: IA na Engenharia",
+    "tipo": "Palestra",
+    "data": "19/11/2026",
+    "local": "Sala de Reuniões",
+    "vagas": 2
+}
+
+### Criar evento com o token do ADMIN -> 201 (id 7, logo após o seed)
+POST {{api}}/eventos
+Content-Type: application/json
+Authorization: Bearer {{tokenAdmin}}
+
+{
+    "titulo": "Mesa-redonda: IA na Engenharia",
+    "tipo": "Palestra",
+    "data": "19/11/2026",
+    "local": "Sala de Reuniões",
+    "vagas": 2
 }

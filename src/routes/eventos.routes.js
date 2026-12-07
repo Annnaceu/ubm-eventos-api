@@ -10,6 +10,7 @@ import {
 import { validarEvento } from "../validacao/evento.js";
 import { criarInscricao, listarInscricoes } from "../data/inscricoes.js"; // DESAFIO (Aula 10): + listarInscricoes
 import { validarInscricao } from "../validacao/inscricao.js"; // NOVO (Aula 10)
+import { autenticar, autorizar } from "../middlewares/autenticacao.js"; // NOVO (Aula 11)
 
 const router = Router();
 
@@ -40,7 +41,8 @@ router.get("/:id", async (req, res) => {
 });
 
 // NOVO (Aula 9): POST /eventos — cria um evento
-router.post("/", async (req, res) => {
+// ALTERADO (Aula 11): dois porteiros na frente — token válido E perfil ADMIN
+router.post("/", autenticar, autorizar("ADMIN"), async (req, res) => {
   // 1. valida ANTES de tocar no banco
   const { erros, dados } = validarEvento(req.body);
   if (erros.length > 0) {
@@ -60,7 +62,8 @@ router.post("/", async (req, res) => {
 });
 
 // NOVO (Aula 9): PUT /eventos/:id — substitui os dados de um evento
-router.put("/:id", async (req, res) => {
+// ALTERADO (Aula 11): só o ADMIN edita
+router.put("/:id", autenticar, autorizar("ADMIN"), async (req, res) => {
   // a mesma validação do POST: o PUT envia o evento COMPLETO
   const { erros, dados } = validarEvento(req.body);
   if (erros.length > 0) {
@@ -82,7 +85,8 @@ router.put("/:id", async (req, res) => {
 });
 
 // NOVO (Aula 9): DELETE /eventos/:id — apaga um evento
-router.delete("/:id", async (req, res) => {
+// ALTERADO (Aula 11): só o ADMIN exclui
+router.delete("/:id", autenticar, autorizar("ADMIN"), async (req, res) => {
   try {
     const evento = await excluirEvento(Number(req.params.id));
     if (!evento) {

@@ -28,3 +28,13 @@ const esquemaRegistro = z.object({
 export function validarRegistro(corpo) {
   return validar(esquemaRegistro, corpo);
 }
+
+// NOVO (Aula 11, Etapa 3): login — só confere se veio algo; quem julga a senha é o bcrypt
+const esquemaLogin = z.object({
+  email,
+  senha: z.string({ error: "obrigatória" }).min(1, "obrigatória"),
+});
+
+export function validarLogin(corpo) {
+  return validar(esquemaLogin, corpo);
+}
