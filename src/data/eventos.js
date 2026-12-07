@@ -20,3 +20,9 @@ export async function buscarEventoPorId(id) {
   if (!Number.isInteger(id)) return null;
   return prisma.evento.findUnique({ where: { id } });
 }
+
+// NOVO (Aula 9): grava um evento novo; o banco atribui o id
+// e devolve a linha completa, já com o id
+export async function criarEvento(dados) {
+  return prisma.evento.create({ data: dados });
+}

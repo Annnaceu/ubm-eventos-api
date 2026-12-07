@@ -7,6 +7,7 @@ const app = express();
 const porta = 3001;
 
 app.use(cors());
+app.use(express.json()); // NOVO (Aula 9): corpo JSON -> req.body
 app.use("/eventos", eventosRoutes);
 
 app.listen(porta, () => {

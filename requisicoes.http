@@ -1,0 +1,32 @@
+# requisicoes.http — testes manuais da API (extensão REST Client)
+# Clique em "Send Request", que aparece acima de cada requisição.
+# "###" separa uma requisição da outra.
+
+@api = http://localhost:3001
+
+### Lista todos os eventos
+GET {{api}}/eventos
+
+### Cria um evento válido -> 201 Created, com o id gerado pelo banco
+POST {{api}}/eventos
+Content-Type: application/json
+
+{
+    "titulo": "Oficina de Prisma",
+    "tipo": "Workshop",
+    "data": "22/10/2026",
+    "local": "Laboratório 3",
+    "vagas": 30,
+    "descricao": "CRUD completo com Express e PostgreSQL."
+}
+
+### Cria um evento inválido -> 400 Bad Request, com a lista de erros
+POST {{api}}/eventos
+Content-Type: application/json
+
+{
+    "titulo": "ab",
+    "tipo": "Show",
+    "data": "2026-10-22",
+    "vagas": "30"
+}
