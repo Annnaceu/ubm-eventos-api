@@ -1,0 +1,9 @@
+// src/server.js — cria o app Express e abre a porta 3001
+import express from "express";
+
+const app = express();
+const porta = 3001;
+
+app.listen(porta, () => {
+  console.log(`API rodando em http://localhost:${porta}`);
+});
