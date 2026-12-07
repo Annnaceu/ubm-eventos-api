@@ -1,54 +1,49 @@
-// src/validacao/evento.js — as regras de entrada de um evento
-// O servidor NUNCA confia no que chega: qualquer um pode enviar
-// qualquer JSON (pelo formulário, pelo REST Client, por um script).
+// src/validacao/evento.js — a regra de negócio do evento
+// REESCRITO (Aula 11): as mesmas regras da Aula 9, agora DECLARADAS com o Zod
+import { z } from "zod";
+import { validar } from "./validar.js";
 
-// os tipos aceitos: os mesmos dos eventos que já existem
+// os tipos aceitos: exatamente os seis que o portal exibe
 const TIPOS = [
-   "Congresso",
-   "Workshop",
-   "Palestra",
-   "Competição",
-   "Minicurso",
-   "Feira",
+  "Congresso",
+  "Workshop",
+  "Palestra",
+  "Competição",
+  "Minicurso",
+  "Feira",
 ];
 
-// dd/mm/aaaa — o formato da data no contrato com o front
+// dd/mm/aaaa — o formato da data no contrato com o front (o mesmo da Aula 9)
 const FORMATO_DATA = /^\d{2}\/\d{2}\/\d{4}$/;
 
-// devolve o texto sem espaços nas pontas; qualquer não-texto vira ""
-function texto(valor) {
-  return typeof valor === "string" ? valor.trim() : "";
-}
+// o esquema descreve o evento VÁLIDO; o Zod confere campo a campo
+// e descarta o que não estiver aqui (a lista branca, agora automática)
+export const esquemaEvento = z.object({
+  // { error: ... } é a mensagem quando o campo falta ou não é texto
+  titulo: z
+    .string({ error: "obrigatório, com pelo menos 3 caracteres" })
+    .trim() // tira os espaços das pontas ANTES de medir
+    .min(3, "obrigatório, com pelo menos 3 caracteres"),
+  tipo: z.enum(TIPOS, { error: `deve ser um destes: ${TIPOS.join(", ")}` }),
+  data: z
+    .string({ error: "obrigatória, no formato dd/mm/aaaa" })
+    .trim()
+    .regex(FORMATO_DATA, "obrigatória, no formato dd/mm/aaaa"),
+  local: z.string({ error: "obrigatório" }).trim().min(1, "obrigatório"),
+  // z.number() recusa o TEXTO "30"; int() recusa 1.5; min(1) recusa 0 e -5
+  vagas: z
+    .number({ error: "número inteiro maior que zero" })
+    .int("número inteiro maior que zero")
+    .min(1, "número inteiro maior que zero"),
+  // opcional: ausente, null ou vazio viram null (como na Aula 9)
+  descricao: z
+    .string({ error: "opcional; se enviada, deve ser um texto" })
+    .trim()
+    .nullish()
+    .transform((texto) => texto || null),
+});
 
-// recebe o corpo da requisição; devolve os erros e os dados limpos
+// a MESMA assinatura da Aula 9: as rotas POST e PUT não mudam uma linha
 export function validarEvento(corpo) {
-  const erros = [];
-
-    // corpo?. protege contra corpo ausente (req.body é undefined sem JSON)
-    const dados = {
-       titulo: texto(corpo?.titulo),
-       tipo: texto(corpo?.tipo),
-       data: texto(corpo?.data),
-       local: texto(corpo?.local),
-       vagas: corpo?.vagas, // número: não passa pelo texto()
-       descricao: texto(corpo?.descricao) || null, // opcional: vazio vira null
-    };
-
-    if (dados.titulo.length < 3) {
-      erros.push("titulo: obrigatório, com pelo menos 3 caracteres");
-    }
-    if (!TIPOS.includes(dados.tipo)) {
-      erros.push(`tipo: deve ser um destes: ${TIPOS.join(", ")}`);
-    }
-    if (!FORMATO_DATA.test(dados.data)) {
-      erros.push("data: obrigatória, no formato dd/mm/aaaa");
-    }
-    if (dados.local === "") {
-      erros.push("local: obrigatório");
-    }
-    if (!Number.isInteger(dados.vagas) || dados.vagas < 1) {
-      erros.push("vagas: número inteiro maior que zero");
-    }
-
-    return { erros, dados };
+  return validar(esquemaEvento, corpo);
 }
