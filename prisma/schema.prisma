@@ -18,4 +18,5 @@ model Evento {
   data   String    // texto ("14/09/2026"), como o front espera
   local String
   vagas Int
+  descricao String? // opcional: pode ser nulo
 }

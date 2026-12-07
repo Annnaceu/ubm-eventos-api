@@ -4,17 +4,23 @@ import { prisma } from "../src/data/prisma.js"; // extensão .js obrigatória
 // os seis eventos do array da Aula 7, SEM o id: quem numera é o banco
 const eventos = [
    { titulo: "Semana de Engenharia de Software", tipo: "Congresso",
-     data: "14/09/2026", local: "Auditório Central", vagas: 120 },
+     data: "14/09/2026", local: "Auditório Central", vagas: 120,
+     descricao: "Palestras, painéis e oficinas sobre a profissão e o mercado de software." },
    { titulo: "Workshop de React", tipo: "Workshop",
-     data: "21/09/2026", local: "Laboratório 3", vagas: 30 },
+     data: "21/09/2026", local: "Laboratório 3", vagas: 30,
+     descricao: "Oficina prática de componentes, estado e consumo de APIs com React." },
    { titulo: "Palestra: Carreira em TI", tipo: "Palestra",
-     data: "28/09/2026", local: "Auditório Central", vagas: 80 },
+     data: "28/09/2026", local: "Auditório Central", vagas: 80,
+     descricao: "Profissionais da região contam como entraram e cresceram na área." },
    { titulo: "Hackathon UBM", tipo: "Competição",
-     data: "05/10/2026", local: "Bloco C", vagas: 60 },
+     data: "05/10/2026", local: "Bloco C", vagas: 60,
+     descricao: "Equipes desenvolvem, em 24 horas, soluções para problemas reais da cidade." },
    { titulo: "Minicurso de Git e GitHub", tipo: "Minicurso",
-     data: "13/10/2026", local: "Laboratório 2", vagas: 25 },
+     data: "13/10/2026", local: "Laboratório 2", vagas: 25,
+     descricao: "Versionamento do zero: commits, branches, tags e repositórios remotos." },
    { titulo: "Feira de Estágios", tipo: "Feira",
-     data: "20/10/2026", local: "Pátio Coberto", vagas: 200 },
+     data: "20/10/2026", local: "Pátio Coberto", vagas: 200,
+     descricao: "Empresas parceiras apresentam vagas e recebem currículos dos estudantes." },
 ];
 
 async function main() {
