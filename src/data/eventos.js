@@ -14,11 +14,25 @@ export async function listarEventos(busca) {
 }
 
 // busca um evento pela chave primária; devolve o objeto ou null
+// ALTERADO (Aula 10): o evento vem com inscritos e vagasRestantes
 export async function buscarEventoPorId(id) {
   // NaN ("abc") e decimais ("1.5") não são ids válidos:
   // respondemos "não existe" sem perguntar ao banco
   if (!Number.isInteger(id)) return null;
-  return prisma.evento.findUnique({ where: { id } });
+  const evento = await prisma.evento.findUnique({
+     where: { id },
+     // _count: o banco CONTA as inscrições do evento, sem trazê-las
+     include: { _count: { select: { inscricoes: true } } },
+  });
+  if (!evento) return null;
+  // traduz para o contrato: tira o _count (nome do Prisma)
+  // e entrega dois campos com nomes do nosso domínio
+  const { _count, ...dados } = evento;
+  return {
+     ...dados,
+     inscritos: _count.inscricoes,
+     vagasRestantes: dados.vagas - _count.inscricoes,
+  };
 }
 
 // NOVO (Aula 9): grava um evento novo; o banco atribui o id

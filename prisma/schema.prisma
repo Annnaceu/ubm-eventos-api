@@ -19,4 +19,18 @@ model Evento {
   local String
   vagas Int
   descricao String? // opcional: pode ser nulo
+  inscricoes Inscricao[] // NOVO (Aula 10): o lado "muitos" (não vira coluna)
+}
+
+// NOVO (Aula 10): cada inscrição pertence a UM evento
+model Inscricao {
+  id       Int      @id @default(autoincrement()) // chave primária
+  nome     String
+  email    String
+  criadaEm DateTime @default(now()) // o banco carimba data e hora
+  eventoId Int      // a chave estrangeira: guarda o id do evento (vira coluna)
+  // a relação: eventoId aponta para Evento.id; apagou o evento, apaga as inscrições
+  evento   Evento   @relation(fields: [eventoId], references: [id], onDelete: Cascade)
+
+  @@unique([eventoId, email]) // o mesmo e-mail só uma vez em cada evento
 }

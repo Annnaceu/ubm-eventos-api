@@ -23,14 +23,27 @@ const eventos = [
      descricao: "Empresas parceiras apresentam vagas e recebem currículos dos estudantes." },
 ];
 
+// NOVO (Aula 10): três inscrições de exemplo, todas no evento 2
+// (o Workshop de React): o detalhe dele abre com 27 de 30 vagas
+const inscricoes = [
+   { nome: "Ana Souza", email: "ana.souza@exemplo.com", eventoId: 2 },
+   { nome: "Bruno Lima", email: "bruno.lima@exemplo.com", eventoId: 2 },
+   { nome: "Carla Mendes", email: "carla.mendes@exemplo.com", eventoId: 2 },
+];
+
 async function main() {
-  // esvazia a tabela E zera o contador: os ids voltam a começar em 1
-  await prisma.$executeRaw`TRUNCATE TABLE "Evento" RESTART IDENTITY`;
-
-    // insere os seis de uma vez; o banco atribui os ids 1 a 6, em ordem
-    await prisma.evento.createMany({ data: eventos });
-
-    console.log(`Seed concluído: ${eventos.length} eventos`);
+  // ALTERADO (Aula 10): esvazia AS DUAS tabelas na mesma instrução e zera
+  // os dois contadores. Sozinho, o "Evento" seria recusado: as inscrições
+  // apontam para ele (chave estrangeira)
+  await prisma.$executeRaw`
+     TRUNCATE TABLE "Inscricao", "Evento" RESTART IDENTITY`;
+  // insere os seis de uma vez; o banco atribui os ids 1 a 6, em ordem
+  await prisma.evento.createMany({ data: eventos });
+  // NOVO (Aula 10): as inscrições DEPOIS dos eventos — o evento 2 precisa existir
+  await prisma.inscricao.createMany({ data: inscricoes });
+  console.log(
+     `Seed concluído: ${eventos.length} eventos e ${inscricoes.length} inscrições`
+  );
 }
 
 // executa e, com sucesso ou erro, fecha a conexão
