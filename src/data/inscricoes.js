@@ -67,3 +67,19 @@ export async function listarInscricoes(eventoId) {
     criadaEm: inscricao.criadaEm,
   }));
 }
+
+// DESAFIO (Aula 11): as inscrições do usuário logado, com os dados do evento.
+// Devolve sempre uma lista — vazia, se o usuário ainda não se inscreveu
+export async function listarMinhasInscricoes(usuarioId) {
+  return prisma.inscricao.findMany({
+    where: { usuarioId }, // só as linhas deste usuário (o id veio do TOKEN)
+    select: {
+      id: true,
+      criadaEm: true,
+      // o select ATRAVESSA a relação: de cada inscrição, só 4 campos do evento
+      evento: { select: { id: true, titulo: true, data: true, local: true } },
+    },
+    // ordem de inscrição; o id desempata quem tem o mesmo carimbo de hora
+    orderBy: [{ criadaEm: "asc" }, { id: "asc" }],
+  });
+}

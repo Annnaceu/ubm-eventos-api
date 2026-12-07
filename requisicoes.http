@@ -201,3 +201,14 @@ Authorization: Bearer {{tokenAdmin}}
     "local": "Sala de Reuniões",
     "vagas": 2
 }
+
+### DESAFIO (Aula 11): as inscrições da Ana -> 200 com o Workshop de React
+GET {{api}}/me/inscricoes
+Authorization: Bearer {{tokenAna}}
+
+### DESAFIO (Aula 11): o administrador não tem inscrições -> 200 com []
+GET {{api}}/me/inscricoes
+Authorization: Bearer {{tokenAdmin}}
+
+### DESAFIO (Aula 11): sem token -> 401
+GET {{api}}/me/inscricoes

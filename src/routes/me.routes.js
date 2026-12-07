@@ -2,6 +2,8 @@
 import { Router } from "express";
 import { autenticar } from "../middlewares/autenticacao.js";
 import { buscarUsuarioPorId } from "../data/usuarios.js";
+// DESAFIO (Aula 11): + listarMinhasInscricoes
+import { listarMinhasInscricoes } from "../data/inscricoes.js";
 
 const router = Router();
 
@@ -19,6 +21,18 @@ router.get("/", autenticar, async (req, res) => {
         .json({ erro: "Sessão inválida ou expirada: faça login novamente" });
     }
     res.json(usuario); // 200 + os dados públicos
+  } catch (erro) {
+    console.error(erro);
+    res.status(500).json({ erro: "Erro ao acessar o banco de dados" });
+  }
+});
+
+// DESAFIO (Aula 11): GET /me/inscricoes — em quais eventos EU estou inscrito?
+// Qualquer perfil logado; a lista é sempre a do usuário do token
+router.get("/inscricoes", autenticar, async (req, res) => {
+  try {
+    const inscricoes = await listarMinhasInscricoes(req.usuario.id);
+    res.json(inscricoes); // 200 + a lista ([] se ainda não há inscrições)
   } catch (erro) {
     console.error(erro);
     res.status(500).json({ erro: "Erro ao acessar o banco de dados" });
