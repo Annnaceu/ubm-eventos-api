@@ -30,3 +30,31 @@ Content-Type: application/json
     "data": "2026-10-22",
     "vagas": "30"
 }
+
+### NOVO (Etapa 2) — Substitui o evento 7 (evento COMPLETO) -> 200
+PUT {{api}}/eventos/7
+Content-Type: application/json
+
+{
+    "titulo": "Oficina de Prisma e PostgreSQL",
+    "tipo": "Workshop",
+    "data": "22/10/2026",
+    "local": "Laboratório 3",
+    "vagas": 35,
+    "descricao": "CRUD completo com Express e PostgreSQL."
+}
+
+### Tenta substituir um evento que não existe -> 404
+PUT {{api}}/eventos/99
+Content-Type: application/json
+
+{
+    "titulo": "Evento fantasma",
+    "tipo": "Palestra",
+    "data": "01/12/2026",
+    "local": "Bloco A",
+    "vagas": 10
+}
+
+### Apaga o evento 7 -> 204 No Content (rode duas vezes: a segunda dá 404)
+DELETE {{api}}/eventos/7

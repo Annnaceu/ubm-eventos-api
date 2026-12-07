@@ -26,3 +26,29 @@ export async function buscarEventoPorId(id) {
 export async function criarEvento(dados) {
   return prisma.evento.create({ data: dados });
 }
+
+// NOVO (Aula 9): substitui os dados de um evento existente;
+// devolve o evento atualizado, ou null se o id não existe
+export async function atualizarEvento(id, dados) {
+  if (!Number.isInteger(id)) return null;
+  try {
+    // "return await" é obrigatório: sem o await, a falha escapa do try
+    return await prisma.evento.update({ where: { id }, data: dados });
+  } catch (erro) {
+    // P2025: o Prisma não encontrou o registro a atualizar
+    if (erro.code === "P2025") return null;
+    throw erro; // qualquer outra falha sobe para a rota (500)
+  }
+}
+
+// NOVO (Aula 9): apaga um evento; devolve o evento apagado,
+// ou null se o id não existe
+export async function excluirEvento(id) {
+  if (!Number.isInteger(id)) return null;
+  try {
+    return await prisma.evento.delete({ where: { id } });
+  } catch (erro) {
+    if (erro.code === "P2025") return null;
+    throw erro;
+  }
+}
