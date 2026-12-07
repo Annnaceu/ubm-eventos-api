@@ -33,3 +33,24 @@ export async function criarInscricao(eventoId, dados) {
     throw erro; // qualquer outra falha sobe para a rota (500)
   }
 }
+
+// DESAFIO (Aula 10): a lista pública de inscritos de um evento.
+// Devolve null se o evento não existir (a rota responde 404) e uma
+// lista, possivelmente vazia, se existir (a rota responde 200).
+export async function listarInscricoes(eventoId) {
+  if (!Number.isInteger(eventoId)) return null; // "abc" vira NaN: nem pergunta
+  // 1. o evento existe? sem isto, "sem inscrições" e "inexistente" seriam iguais
+  const evento = await prisma.evento.findUnique({
+    where: { id: eventoId },
+    select: { id: true }, // só precisamos saber se existe
+  });
+  if (!evento) return null;
+  // 2. as inscrições dele, só com os campos públicos
+  return await prisma.inscricao.findMany({
+    where: { eventoId },
+    select: { id: true, nome: true, criadaEm: true }, // o e-mail fica de fora
+    // ordem de inscrição; o id desempata quem tem o mesmo carimbo de hora
+    // (as três do seed foram gravadas no mesmo instante)
+    orderBy: [{ criadaEm: "asc" }, { id: "asc" }],
+  });
+}

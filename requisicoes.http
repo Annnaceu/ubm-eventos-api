@@ -124,3 +124,14 @@ Content-Type: application/json
 
 ### Apaga o evento 7: as inscrições dele vão junto (Cascade) -> 204
 DELETE {{api}}/eventos/7
+
+### ===== DESAFIO (Aula 10): listagem dos inscritos =====
+
+### Inscritos do evento 2 -> 200 (Ana, Bruno e Carla, nessa ordem, sem e-mail)
+GET {{api}}/eventos/2/inscricoes
+
+### Evento sem inscritos -> 200 com []
+GET {{api}}/eventos/1/inscricoes
+
+### Evento que não existe -> 404
+GET {{api}}/eventos/999/inscricoes

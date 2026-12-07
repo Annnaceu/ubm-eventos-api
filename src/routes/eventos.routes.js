@@ -8,7 +8,7 @@ import {
   excluirEvento,
 } from "../data/eventos.js";
 import { validarEvento } from "../validacao/evento.js";
-import { criarInscricao } from "../data/inscricoes.js"; // NOVO (Aula 10)
+import { criarInscricao, listarInscricoes } from "../data/inscricoes.js"; // DESAFIO (Aula 10): + listarInscricoes
 import { validarInscricao } from "../validacao/inscricao.js"; // NOVO (Aula 10)
 
 const router = Router();
@@ -121,6 +121,20 @@ router.post("/:id/inscricoes", async (req, res) => {
         .json({ erro: "Este e-mail já está inscrito neste evento" });
     }
     res.status(201).json(resultado.inscricao); // 201 + a inscrição, com id
+  } catch (erro) {
+    console.error(erro);
+    res.status(500).json({ erro: "Erro ao acessar o banco de dados" });
+  }
+});
+
+// DESAFIO (Aula 10): GET /eventos/:id/inscricoes — quem já se inscreveu
+router.get("/:id/inscricoes", async (req, res) => {
+  try {
+    const inscritos = await listarInscricoes(Number(req.params.id));
+    if (!inscritos) {
+      return res.status(404).json({ erro: "Evento não encontrado" });
+    }
+    res.json(inscritos); // 200 + a lista (vazia, se ninguém se inscreveu)
   } catch (erro) {
     console.error(erro);
     res.status(500).json({ erro: "Erro ao acessar o banco de dados" });
